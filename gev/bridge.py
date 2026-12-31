@@ -24,7 +24,7 @@ MAX_TOKENS = 400
 
 
 def data_dir() -> Path:
-    from hermes_constants import get_hermes_home
+    from .hermes_adapter import profile_home as get_hermes_home
     home = Path(get_hermes_home())
     path = home / "plugin-data" / "godseye"
     path.mkdir(parents=True, exist_ok=True)
@@ -116,12 +116,12 @@ def make_handler(complete, token: str):
 
 
 def hermes_complete():
-    from agent.plugin_llm import PluginLlm
-    llm = PluginLlm(plugin_id="godseye")
+    from . import hermes_adapter
+    llm = hermes_adapter.services().llm
 
     def complete(messages, max_tokens):
         return llm.complete(messages=messages, max_tokens=max_tokens, temperature=0.2,
-                            purpose="godseye.hud-summary").text or ""
+                            purpose="godseye.hud-summary") or ""
     return complete
 
 

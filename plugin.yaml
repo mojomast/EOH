@@ -1,5 +1,5 @@
 name: godseye
-version: "0.2.10"
+version: "0.3.0"
 description: >-
   Eye Of Hermes (EOH), built on God's Eye View: registers the God's Eye View public-data tools
   (aircraft, ships, satellites, quakes, fires, weather, infrastructure, public SDR) as
@@ -14,22 +14,21 @@ homepage: https://github.com/mojomast/EOH
 tags: [geospatial, osint, globe, mcp, desktop]
 manifest_version: 2
 api_version: 1
-requires_hermes: ">=0.23.0"
+requires_hermes: ">=1.1.0"
 provides_hooks:
   - pre_llm_call
 provides_tools:
-  - godseye_view
-  - godseye_query
-  - godseye_layers
-  - godseye_feeds
-  - godseye_annotate
-  - godseye_nav
-  - godseye_track
-  - godseye_scene
-  - godseye_watch
-  - godseye_capture
   - godseye_admin
-
+  - godseye_annotate
+  - godseye_capture
+  - godseye_feeds
+  - godseye_layers
+  - godseye_nav
+  - godseye_query
+  - godseye_scene
+  - godseye_track
+  - godseye_view
+  - godseye_watch
 requires_env:
   - name: GOOGLE_MAPS_API_KEY
     description: >-

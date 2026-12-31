@@ -18,7 +18,7 @@ def bind(state) -> None:
 
 
 def _file() -> Path:
-    from hermes_constants import get_hermes_home
+    from .hermes_adapter import profile_home as get_hermes_home
     home = Path(get_hermes_home())
     return home / "plugin-data" / "godseye" / "home.json"
 
