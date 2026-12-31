@@ -12,7 +12,7 @@ SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,80}$")
 
 
 def data_dir() -> Path:
-    from hermes_constants import get_hermes_home
+    from .hermes_adapter import profile_home as get_hermes_home
     home = Path(get_hermes_home())
     return home / "plugin-data" / "godseye"
 

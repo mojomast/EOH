@@ -51,7 +51,7 @@ def _get(url: str, headers: dict | None = None, timeout: float = 8) -> tuple[int
 def _secret(name: str) -> str:
     """Profile-scoped credential via Hermes. Never reads credential files or process env directly."""
     try:
-        from agent.secret_scope import get_secret
+        from .hermes_adapter import get_secret
     except ImportError:
         return ""
     try:

@@ -19,7 +19,7 @@ def secret(name: str) -> str:
     if name not in SECRET_NAMES:
         return ""
     try:
-        from agent.secret_scope import get_secret
+        from .hermes_adapter import get_secret
     except ImportError:
         return ""  # No fallback to process env outside a Hermes host.
     value = get_secret(name)
@@ -33,7 +33,7 @@ def secrets(names=SECRET_NAMES) -> dict[str, str]:
 
 
 def plugin_data() -> Path:
-    from hermes_constants import get_hermes_home
+    from .hermes_adapter import profile_home as get_hermes_home
     return Path(get_hermes_home()) / "plugin-data" / "godseye"
 
 

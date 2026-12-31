@@ -34,7 +34,7 @@ _LOST = {
 
 
 def config_path() -> Path:
-    from hermes_constants import get_hermes_home
+    from .hermes_adapter import profile_home as get_hermes_home
     home = Path(get_hermes_home())
     return home / "plugin-data" / "godseye" / "config.json"
 

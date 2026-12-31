@@ -78,3 +78,70 @@ def pytest_configure(config):
     mod = types.ModuleType("hermes_constants")
     mod.get_hermes_home = get_hermes_home
     sys.modules["hermes_constants"] = mod
+
+
+@pytest.fixture(autouse=True)
+def _legacy_unit_test_services(monkeypatch, request):
+    """Supply SDK services to existing unit tests, following their isolated test profile."""
+    if "test_hermes_sdk" in request.node.module.__name__:
+        yield
+        return
+    import sys
+    from pathlib import Path
+    from hermes_sdk.testing import FakeServices
+
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from gev import hermes_adapter
+
+    fake = FakeServices()
+    base = fake.to_services()
+
+    class Secrets:
+        def get(self, name):
+            module = sys.modules.get("agent.secret_scope")
+            if module is None:
+                try:
+                    import agent.secret_scope as module
+                except ImportError:
+                    return None
+            return module.get_secret(name)
+
+    class Llm:
+        def __init__(self):
+            try:
+                from agent.plugin_llm import PluginLlm
+                self.inner = PluginLlm(plugin_id="godseye")
+            except (ImportError, TypeError):
+                self.inner = None
+
+        def complete(self, messages, **kwargs):
+            if self.inner is not None:
+                return self.inner.complete(messages=messages, **kwargs).text or ""
+            return base.llm.complete(messages, **kwargs)
+
+    class Services:
+        secrets = Secrets()
+
+        @property
+        def profile_home(self):
+            import hermes_constants
+            return Path(hermes_constants.get_hermes_home())
+
+        @property
+        def data_dir(self):
+            return self.profile_home / "plugin-data" / "godseye"
+
+        @property
+        def llm(self):
+            return Llm()
+
+        def __getattr__(self, name):
+            return getattr(base, name)
+
+    monkeypatch.setattr(hermes_adapter._shared, "activation", Services())
+    try:
+        yield
+    finally:
+        fake.dispose()

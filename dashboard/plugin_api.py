@@ -10,25 +10,17 @@ from fastapi import APIRouter
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from gev import bridge, config, hud, mcp_client  # noqa: E402
 
-try:  # serve God's Eye View's own HUD (GEV_HUD_SUMMARY_BASE_URL) from this Hermes process
-    bridge.start_in_thread()
-except Exception:
-    pass
-try:  # live-globe relay between Hermes tools and the open pane
-    bridge.start_live_relay()
-except Exception:
-    pass
-
 router = APIRouter()
 _llm = None
 
 
 def _plugin_llm():
-    global _llm
-    if _llm is None:
-        from agent.plugin_llm import PluginLlm
-        _llm = PluginLlm(plugin_id="godseye")
-    return _llm
+    from types import SimpleNamespace
+    from gev import hermes_adapter
+
+    active = hermes_adapter.services()
+    return SimpleNamespace(complete=lambda messages, **kwargs: SimpleNamespace(
+        text=active.llm.complete(messages, **kwargs)))
 
 
 @router.get("/status")
@@ -242,3 +234,25 @@ async def live_gl(body: dict):
     import asyncio
     from gev import live
     return await asyncio.to_thread(live.call, "/gl", bridge.ensure_token(), body or {}, 15)
+
+
+from gev import hermes_adapter as _sdk
+
+
+class _DashboardBackend:
+    def build_router(self, dashboard):
+        with _sdk.bind(dashboard.services):
+            _sdk._shared.activation = dashboard.services
+            try:  # serve God's Eye View's own HUD from this Hermes process
+                bridge.start_in_thread()
+            except Exception:
+                pass
+            try:  # live-globe relay between Hermes tools and the open pane
+                bridge.start_live_relay()
+            except Exception:
+                pass
+        return _sdk.dashboard_backend(router).build_router(dashboard)
+
+
+dashboard_backend = _DashboardBackend()
+del router
